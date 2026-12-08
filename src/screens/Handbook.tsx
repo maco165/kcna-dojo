@@ -11,12 +11,13 @@ import StepVisual from '../components/StepVisual';
 import BottomTabs from '../components/BottomTabs';
 import RepoLink from '../components/RepoLink';
 import SiteLogo from '../components/SiteLogo';
+import SectionRail, { type RailItem } from '../components/SectionRail';
 import { dueReviewCount, findLesson } from '../content';
 import { HANDBOOK, HANDBOOK_PARTS, isAppendixDomain, sectionName, findTopic, type HandbookStep, type HandbookTopic } from '../content/handbook';
 import { HANDBOOK_FIGURES } from '../content/handbookFigures';
 import { EXAM_WEIGHTS } from '../lib/exam';
 import { markHandbookSeen, setHandbookDone, type HandbookRecord, type Progress } from '../lib/progress';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
@@ -374,13 +375,34 @@ function Topic({ id, progress, updateProgress }: { id: string; progress: Progres
   );
 }
 
+/** 右端のセクションガイドの段。目次は分野と範囲外の段、トピックは大きな見出し */
+const TOPIC_RAIL: RailItem[] = [
+  { id: 'hb-flow', label: '全体の流れ' },
+  { id: 'hb-try', label: '試したいなら' },
+  { id: 'hb-lessons', label: '問題で練習する' },
+  { id: 'hb-src', label: '出典' },
+  { id: 'hb-done', label: '読んだ記録' },
+];
+const INDEX_RAIL: RailItem[] = HANDBOOK.map((d, i) => ({ id: `hb-domain-${i}`, label: sectionName(d.domain) }));
+function railItems(topicId?: string): RailItem[] {
+  if (!topicId) return INDEX_RAIL;
+  const t = findTopic(topicId)?.topic;
+  if (!t) return [];
+  // 練習のレッスンが無いトピックは、その段を出さない
+  return t.lessons.length > 0 ? TOPIC_RAIL : TOPIC_RAIL.filter((x) => x.id !== 'hb-lessons');
+}
+
 export default function Handbook({ progress, updateProgress, topicId }: { progress: Progress; updateProgress: Update; topicId?: string }) {
   const isWide = useMediaQuery(WIDE_QUERY);
+  const rail = useMemo(() => railItems(topicId), [topicId]);
   const body = topicId ? <Topic id={topicId} progress={progress} updateProgress={updateProgress} /> : <Index progress={progress} />;
   if (isWide) {
     return (
       <AppShell contentPadding={0} variant="section" sideNav={<AppSideNav current="handbook" progress={progress} />}>
-        <div className="desk">{body}</div>
+        <div className="desk">
+          {body}
+          <SectionRail items={rail} />
+        </div>
       </AppShell>
     );
   }

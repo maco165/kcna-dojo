@@ -7,6 +7,7 @@ import AppSideNav from '../components/AppSideNav';
 import BottomTabs from '../components/BottomTabs';
 import RepoLink from '../components/RepoLink';
 import SiteLogo from '../components/SiteLogo';
+import SectionRail, { type RailItem } from '../components/SectionRail';
 import { dueReviewCount } from '../content';
 import { WEEK_CONTENTS, findQuestion } from '../content/lessons';
 import { WEEKS } from '../content/curriculum';
@@ -560,6 +561,17 @@ function Body() {
   );
 }
 
+/** 右端のセクションガイドの段 (横に並ぶ「何をするものか」と「学ぶ順番」は 1 つにまとめる) */
+const RAIL: RailItem[] = [
+  { id: 'guide-origin', label: 'Kubernetes という名前' },
+  { id: 'guide-what', label: '何をするものか・学ぶ順番' },
+  { id: 'guide-way', label: '学び方' },
+  { id: 'guide-outline', label: '学習要領と学ぶ場所' },
+  { id: 'guide-exam', label: 'どんな試験か' },
+  { id: 'guide-day', label: '申し込みから結果まで' },
+  { id: 'guide-how', label: '問題の作り方と出典' },
+];
+
 export default function Guide({ progress }: { progress: Progress }) {
   const isWide = useMediaQuery(WIDE_QUERY);
   if (isWide) {
@@ -567,6 +579,7 @@ export default function Guide({ progress }: { progress: Progress }) {
       <AppShell contentPadding={0} variant="section" sideNav={<AppSideNav current="guide" progress={progress} />}>
         <div className="desk">
           <Body />
+          <SectionRail items={RAIL} />
         </div>
       </AppShell>
     );
