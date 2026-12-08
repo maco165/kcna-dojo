@@ -3410,14 +3410,14 @@ a.readiness__a {
   text-decoration: underline;
 }
 
-/* 右端のセクションガイド (src/components/SectionRail.tsx)。広い画面だけで出し、本文の右に置き場を空ける */
+/* 右端のセクションガイド (src/components/SectionRail.tsx)。段の名前を常に出すので、本文の右に置き場を空けられる広い画面だけで出す */
 .rail {
   display: none;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1360px) {
   .desk:has(.rail) {
-    padding-inline-end: 64px;
+    padding-inline-end: 240px;
   }
 
   .rail {
@@ -3425,6 +3425,7 @@ a.readiness__a {
     position: fixed;
     top: 50%;
     right: 24px;
+    width: 184px;
     transform: translateY(-50%);
     z-index: 5;
   }
@@ -3435,39 +3436,41 @@ a.readiness__a {
     padding: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
   }
 
   .rail-item {
     position: relative;
-    display: flex;
-    justify-content: flex-end;
   }
 
-  /* 印と印の間の線。読み進めた分 (--fill) だけ強調色で塗る */
   .rail-item + .rail-item {
-    padding-top: 22px;
+    padding-top: 14px;
   }
 
-  .rail-item + .rail-item::before {
+  /* 次の印までの線。名前が折り返して段が高くなっても届くように、段の側から下へ引く。読み進めた分 (--fill) だけ強調色で塗る */
+  .rail-item:not(:last-child)::after {
     content: '';
     position: absolute;
-    top: 3px;
+    top: 19px;
+    bottom: -12px;
     right: 7px;
     width: 2px;
-    height: 16px;
     border-radius: 1px;
     background: linear-gradient(to bottom, var(--color-accent) calc(var(--fill, 0) * 100%), var(--color-border) calc(var(--fill, 0) * 100%));
   }
 
   .rail a {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    justify-content: flex-end;
     gap: 10px;
     text-decoration: none;
     color: var(--color-text-secondary);
     font-size: 12px;
     line-height: 16px;
+  }
+
+  .rail a:hover {
+    color: var(--color-text-primary);
   }
 
   .rail-mark {
@@ -3494,24 +3497,12 @@ a.readiness__a {
     box-shadow: 0 0 0 3px var(--color-accent-muted);
   }
 
-  /* 名前は、印に乗せたとき・フォーカスしたときに左へ出す */
+  /* 段の名前は印の左に常に出す。長い名前は折り返す */
   .rail-label {
     order: -1;
-    padding: 4px 10px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md, 6px);
-    background: var(--color-background-card);
-    white-space: nowrap;
-    opacity: 0;
-    transform: translateX(6px);
-    pointer-events: none;
-    transition: opacity 0.15s, transform 0.15s;
-  }
-
-  .rail a:hover .rail-label,
-  .rail a:focus-visible .rail-label {
-    opacity: 1;
-    transform: none;
+    padding-top: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 
   .rail a[aria-current] {
@@ -3520,34 +3511,14 @@ a.readiness__a {
   }
 
   .rail a:focus-visible {
-    outline: none;
-  }
-
-  .rail a:focus-visible .rail-mark {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-  }
-
-  .rail:hover .rail-label {
-    pointer-events: auto;
-  }
-}
-
-/* 本文の右に余白が十分ある幅では、名前を常に出す */
-@media (min-width: 1680px) {
-  .rail-label {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-    border-color: transparent;
-    background: transparent;
-    padding: 4px 0;
+    border-radius: 2px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-mark,
-  .rail-label {
+  .rail-mark {
     transition: none;
   }
 }

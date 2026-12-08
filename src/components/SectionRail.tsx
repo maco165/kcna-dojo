@@ -7,8 +7,8 @@ export type RailItem = { id: string; label: string };
 const LINE = 0.4;
 
 /**
- * 右端のセクションガイド。段ごとの印を縦に並べ、今いる段を強調し、印の間の線を読み進めた分だけ塗る。
- * 印を押すとその段へ送る (履歴は足さない)。広い画面 (1200px 以上) だけで出す (CSS)。
+ * 右端のセクションガイド。段ごとの印を縦に並べ、今いる段を強調し、次の印までの線を読み進めた分だけ塗る (線は段の側から引くので、段 i には i+1 番目の割合を渡す)。
+ * 印を押すとその段へ送る (履歴は足さない)。段の名前は常に出し、広い画面 (1360px 以上) だけで出す (CSS)。
  */
 export default function SectionRail({ items, label = 'このページの段' }: { items: RailItem[]; label?: string }) {
   const [current, setCurrent] = useState(0);
@@ -56,7 +56,7 @@ export default function SectionRail({ items, label = 'このページの段' }: 
     <nav className="rail" aria-label={label}>
       <ol>
         {items.map((it, i) => (
-          <li key={it.id} className={i < current ? 'rail-item is-passed' : 'rail-item'} style={{ ['--fill' as string]: fills[i] ?? 0 }}>
+          <li key={it.id} className={i < current ? 'rail-item is-passed' : 'rail-item'} style={{ ['--fill' as string]: fills[i + 1] ?? 0 }}>
             <a
               href={`#${it.id}`}
               aria-current={i === current ? 'location' : undefined}
