@@ -18,7 +18,7 @@ const ANIMATION_IDS = Object.keys(ANIMATIONS);
 const box = (p: Part) => (p.k === 'box' ? { x: p.x, y: p.y, w: p.w, h: p.h } : p.k === 'text' ? { x: p.align === 'start' ? p.x : p.align === 'end' ? p.x - textWidth(p.t) : p.x - textWidth(p.t) / 2, y: p.y - 7, w: textWidth(p.t), h: 14 } : undefined);
 
 describe('「動きで見る」のデータ', () => {
-  it('3 つのトピックにあり、知らないトピックのものは無い', () => {
+  it('目録とファイルがそろい、知らないトピックのものは無い', () => {
     expect(ANIMATION_IDS).toEqual(expect.arrayContaining(['core-concepts', 'networking', 'scheduling']));
     expect(ANIMATION_FILES.sort()).toEqual([...ANIMATION_IDS].sort());
     expect(ANIMATION_IDS.filter((id) => !HANDBOOK_TOPICS.some((t) => t.id === id))).toEqual([]);

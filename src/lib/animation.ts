@@ -25,6 +25,8 @@ export const frame = (id: string, x: number, y: number, w: number, h: number): P
 export const label = (id: string, x: number, y: number, t: string, tone: Tone = 'plain', align: 'start' | 'middle' | 'end' = 'middle'): Part => ({ k: 'text', id, x, y, t, tone, align });
 export const line = (id: string, points: readonly Point[], tone: Tone = 'plain', flow = false): Part => ({ k: 'line', id, points, tone, flow });
 export const move = (id: string, points: readonly Point[], t: string, tone: Tone = 'accent', sec = 3): Part => ({ k: 'move', id, points, t, tone, sec });
+/** 同じ大きさの箱を dx・dy ずつずらして並べる。id は <id>0 から */
+export const boxes = (id: string, x: number, y: number, w: number, h: number, dx: number, dy: number, items: readonly (readonly [t: string, tone?: Tone, s?: string])[]): Part[] => items.map(([t, tone, s], i) => box(`${id}${i}`, x + i * dx, y + i * dy, w, h, t, tone, s));
 export const step = (title: string, text: string, ...parts: (Part | readonly Part[])[]): Step => ({ title, text, parts: parts.flat() as Part[] });
 
 /** 図の字の大きさ。幅 390 のスマホで約 13px、幅 360 で約 12px、幅 320 で約 10px になる */
