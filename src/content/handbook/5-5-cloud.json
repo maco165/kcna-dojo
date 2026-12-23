@@ -244,6 +244,10 @@
         {
           "label": "docs.k3s.io の Networking Services (ServiceLB・Traefik)",
           "url": "https://docs.k3s.io/networking/networking-services"
+        },
+        {
+          "label": "kubernetes.io: Ingress",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
         }
       ]
     }

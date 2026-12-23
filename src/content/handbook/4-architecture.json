@@ -576,6 +576,10 @@
         {
           "label": "K3s: Managing Packaged Components",
           "url": "https://docs.k3s.io/installation/packaged-components"
+        },
+        {
+          "label": "knative.dev の HTTP Request Flows",
+          "url": "https://knative.dev/docs/serving/request-flow/"
         }
       ]
     },
