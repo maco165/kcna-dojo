@@ -256,6 +256,10 @@
         {
           "label": "k3s の Basic Network Options (Flannel)",
           "url": "https://docs.k3s.io/networking/basic-network-options"
+        },
+        {
+          "label": "kubernetes.io の Virtual IPs and Service Proxies",
+          "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/"
         }
       ]
     },

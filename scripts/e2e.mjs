@@ -1172,6 +1172,45 @@ async function run(browser, name, width, height) {
     }
     check(badSteps.length === 0 && tops.size === 1, `${tag} ${id}: 「動きで見る」の ${total} 段とも字が読めて収まり、高さが変わらない ${badSteps.join(' ')} (${[...tops].join(',')})`);
   }
+  // 「動きで見る」の動き: 部品は飛ばずに滑り、「止める」で図の中の動きも止まる
+  {
+    const next = page.locator('.sa-side').getByRole('button', { name: '次へ' });
+    const at = (sel) => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; });
+    await page.goto(`${BASE}handbook/scheduling/`);
+    await page.locator('.sa-count').waitFor();
+    for (let i = 0; i < 4; i++) await next.click();
+    await page.waitForTimeout(800);
+    const pod = '.sa-svg .sa-slide:has(> text:text-is("Pod")) > rect';
+    await next.scrollIntoViewIfNeeded();
+    const from = await at(pod);
+    const mid = await page.evaluate(async () => {
+      [...document.querySelectorAll('.sa-side button')].at(-1).click();
+      await new Promise((r) => setTimeout(r, 250));
+      const g = [...document.querySelectorAll('.sa-svg .sa-slide')].find((el) => el.querySelector('text').textContent === 'Pod');
+      const r = g.querySelector('rect').getBoundingClientRect();
+      return `${Math.round(r.left)},${Math.round(r.top)}`;
+    });
+    await page.waitForTimeout(900);
+    const to = await at(pod);
+    check(from !== mid && mid !== to && from !== to, `${tag} 「動きで見る」の Pod は、次の場所まで滑って動く (${from} → ${mid} → ${to})`);
+
+    await page.goto(`${BASE}handbook/core-concepts/`);
+    await page.locator('.sa-count').waitFor();
+    await next.click();
+    await page.getByRole('button', { name: '再生' }).click();
+    await page.waitForTimeout(600);
+    const box = '.sa-svg g:has(> animateMotion) > rect:first-child';
+    const moving1 = await at(box);
+    await page.waitForTimeout(400);
+    const moving2 = await at(box);
+    await page.getByRole('button', { name: '止める' }).click();
+    await page.waitForTimeout(100);
+    const still1 = await at(box);
+    await page.waitForTimeout(700);
+    const still2 = await at(box);
+    const flows = await page.evaluate(() => document.getAnimations().filter((x) => /^sa-flow/.test(x.animationName ?? '') && x.playState === 'running').length);
+    check(moving1 !== moving2 && still1 === still2 && flows === 0, `${tag} 「止める」で図の中の動きも止まる (動く ${moving1} → ${moving2}、止めた後 ${still1} → ${still2}、点線 ${flows})`);
+  }
   check(figureScroll.length === 0, `${tag} 図が横にスクロールせず幅に収まる ${figureScroll.join(',')}`);
   check(figureMissing.length === 0, `${tag} ハンドブックの 26 トピックすべてに図がある ${figureMissing.join(',')}`);
   check(allIds.length === 26 && widest.w <= width, `${tag} ハンドブックの 26 トピックが横にはみ出さない (いちばん広い ${widest.id} ${widest.w} <= ${width})`);

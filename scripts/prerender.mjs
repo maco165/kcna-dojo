@@ -147,7 +147,7 @@ export async function buildPages(load, { chapters } = {}) {
       ),
     ].join('\n'),
   });
-  const { hasAnimation, loadAnimation } = await load('/src/content/handbookAnimations/index.ts');
+  const { ANIMATIONS, hasAnimation, loadAnimation } = await load('/src/content/handbookAnimations/index.ts');
   const { animationHeading } = await load('/src/lib/animation.ts');
   for (const t of HANDBOOK_TOPICS) {
     const anim = hasAnimation(t.id) ? await loadAnimation(t.id) : undefined;
@@ -164,7 +164,7 @@ export async function buildPages(load, { chapters } = {}) {
         `<h1>${esc(t.title)}</h1>`,
         `<p>${esc(sectionName(t.domain))}</p>`,
         `<p>${esc(t.summary)}</p>`,
-        anim ? `<h2>${esc(animationHeading(anim.title))}</h2><ol>${anim.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>` : '',
+        anim ? `<h2>${esc(animationHeading(ANIMATIONS[t.id]))}</h2><ol>${anim.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>` : '',
         '<h2>全体の流れ</h2>',
         `<ol>${t.flow.map(step).join('')}</ol>`,
         '<h2>試したいなら</h2>',

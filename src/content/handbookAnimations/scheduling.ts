@@ -30,14 +30,13 @@ const left = (t: string) => label('left', 180, 70, t);
 const scores = (): Part[] => [label('s3', X(3) + 33, 212, '60 点'), label('s4', X(4) + 33, 212, '75 点', 'ok')];
 
 const animation: StepAnimationData = {
-  title: 'Pod を置くノードが決まるまで',
   steps: [
     step('置き場所の決まっていない Pod がある', 'この Pod の条件は 2 つです。CPU を 1 コア確保できること (requests) と、disktype=ssd のラベルを持つノードであること (nodeSelector)。ノードは A から E の 5 台あります。', pod(), left('候補は 5 台'), nodes(0)),
     step('絞る: CPU の空きは足りるか', 'まずフィルタリングで、置けるノードに絞ります。ノード A の空きは 0.5 コアなので外れます。空きは、今使っている量ではなく、すでにある Pod の requests の合計から計算します。', pod(), left('候補は 4 台'), nodes(1, 'cpu')),
     step('絞る: ラベルは合うか', 'ノード B は CPU に余裕がありますが、ラベルが disktype=hdd です。nodeSelector に書いたラベルをすべて持つノードにしか置けないので、B も外れます。', pod(), left('候補は 3 台'), nodes(2, 'disk')),
     step('絞る: taint に退けられないか', 'ノード C には taint (合わない Pod を退ける印。効果は NoSchedule) があります。この Pod に合う toleration は無いので外れます。1 台も残らなければ、Pod は Pending のまま待ちます。', pod(), left('候補は 2 台'), nodes(3, 'taint')),
-    step('点を付けて、順位を決める', '次はスコアリングです。残った D と E に点を付けます。見方はいくつもあり、その 1 つが「空きの多いノードほど高い点」です。この例では、空きの多い E が上になりました (点の数は例です)。', pod(), left('点の高いほうへ'), nodes(3, undefined, true), scores()),
-    step('最高点のノードに割り当てる', 'Pod をノード E に割り当て、その結果を API サーバーに伝えます。同じ点のノードが並んだら、その中からランダムに選びます。このあと、E の kubelet がコンテナを動かします。', nodes(3, undefined, true), left('ノード E に決まり'), scores(), box('pod', X(4), 224, 66, 40, 'Pod', 'ok')),
+    step('点を付けて、順位を決める', '次はスコアリングです。残った D と E に点を付けます。見方はいくつもあり、その 1 つが「空きの割合が大きいノードほど高い点」です。この例では E が上になりました (点の数は例です)。', pod(), left('点の高いほうへ'), nodes(3, undefined, true), scores()),
+    step('最高点のノードに割り当てる', 'Pod をノード E に割り当て、その結果を API サーバーに伝えます。同じ点のノードが並んだら、その中からランダムに選びます。このあと、E の kubelet がコンテナを動かします。', box('pod', X(4), 224, 66, 40, 'Pod', 'ok'), left('ノード E に決まり'), nodes(3, undefined, true), scores()),
   ],
 };
 export default animation;

@@ -1,9 +1,9 @@
 // ハンドブックの「動きで見る」。段ごとに図が変わり、同じ部品は次の場所まで滑って動く。
 // 見えている間だけ自動で進み、終わりの段で止まる。動きを減らす設定では、押すまで進めず、図も動かさない
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
-import { loadAnimation } from '../content/handbookAnimations';
+import { ANIMATIONS, loadAnimation } from '../content/handbookAnimations';
 import { animationHeading, dwell, FONT, STAGE_H, STAGE_W, textWidth, type Part, type Point, type StepAnimationData } from '../lib/animation';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import Diagram, { type DiagramSpec } from './Diagram';
@@ -18,7 +18,18 @@ function arrowHead(points: readonly Point[]): string {
   return [`${x},${y}`, ...[2.6, -2.6].map((r) => `${(x + 8 * Math.cos(a + r)).toFixed(1)},${(y + 8 * Math.sin(a + r)).toFixed(1)}`)].join(' ');
 }
 
-function PartView({ p, still }: { p: Part; still: boolean }) {
+/** 図の中の動き。loop: 自動で進む間くり返す / once: 自分で送った段と終わりの段で 1 回 (5 秒以内) / stop: 「止める」を押した所で止まる */
+export type Motion = 'loop' | 'once' | 'stop';
+
+/** 道に沿って動かす。SVG の時計は図が出たときから回り続けるので、部品が出たときに自分で始める */
+function Travel({ p, once }: { p: Extract<Part, { k: 'move' }>; once: boolean }) {
+  const ref = useRef<SVGAnimateMotionElement>(null);
+  // 描かれる前に始める (始まるまで図の左上に置かれるため)
+  useLayoutEffect(() => ref.current?.beginElement?.(), []);
+  return <animateMotion ref={ref} begin="indefinite" path={path(p.points)} dur={`${p.sec}s`} repeatCount={once ? 1 : 'indefinite'} fill="freeze" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.75;1" />;
+}
+
+function PartView({ p, still, once }: { p: Part; still: boolean; once: boolean }) {
   if (p.k === 'frame') return <rect className="sa-frame" x={p.x} y={p.y} width={p.w} height={p.h} rx={8} />;
   const cls = `sa sa--${p.tone}`;
   if (p.k === 'line')
@@ -39,8 +50,7 @@ function PartView({ p, still }: { p: Part; still: boolean }) {
         <text className="sa-text" y={1} textAnchor="middle" dominantBaseline="middle" fontSize={FONT}>
           {p.t}
         </text>
-        {/* 読む間くり返す。終わりで少し止まる */}
-        {!still && <animateMotion path={path(p.points)} dur={`${p.sec}s`} repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.75;1" />}
+        {!still && <Travel p={p} once={once} />}
       </g>
     );
   }
@@ -69,66 +79,76 @@ function PartView({ p, still }: { p: Part; still: boolean }) {
 }
 
 /** 段 1 つの図。説明の文が隣にあるので、図そのものは読み上げない */
-export function Stage({ parts, still }: { parts: readonly Part[]; still: boolean }) {
+export function Stage({ parts, still, motion = 'once' }: { parts: readonly Part[]; still: boolean; motion?: Motion }) {
+  const svg = useRef<SVGSVGElement>(null);
+  useLayoutEffect(() => {
+    if (motion === 'stop') svg.current?.pauseAnimations?.();
+    else svg.current?.unpauseAnimations?.();
+  }, [motion]);
+  const once = motion === 'once';
   return (
-    <svg className={still ? 'sa-svg sa-svg--still' : 'sa-svg'} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden="true" focusable="false">
+    <svg ref={svg} className={`sa-svg sa-svg--${motion}${still ? ' sa-svg--still' : ''}`} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden="true" focusable="false">
       {parts.map((p) => (
-        // 道が変わった包みは、動きを初めからにする
-        <PartView key={p.k === 'move' ? p.id + path(p.points) : p.id} p={p} still={still} />
+        // 道か、くり返すかどうかが変わった包みは、動きを初めからにする
+        <PartView key={p.k === 'move' ? `${p.id}${path(p.points)}${once}` : p.id} p={p} still={still} once={once} />
       ))}
     </svg>
   );
 }
 
-function Player({ data }: { data: StepAnimationData }) {
-  const { steps } = data;
+function Player({ steps }: StepAnimationData) {
   const still = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(!still);
-  const [visible, setVisible] = useState(false);
+  /** 「止める」を押した (図の中の動きも止める) */
+  const [stopped, setStopped] = useState(false);
+  /** 自分で「再生」を押した (図が見えていなくても進める。横向きのスマホは、ボタンと図が同時に入らないことがある) */
+  const [asked, setAsked] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [hidden, setHidden] = useState(() => document.hidden);
   const root = useRef<HTMLDivElement>(null);
   const last = at === steps.length - 1;
 
-  // 図が見えていて、このタブを見ている間だけ進める
   useEffect(() => {
-    let inView = false;
-    const update = () => setVisible(inView && !document.hidden);
-    const io = new IntersectionObserver(
-      ([e]) => {
-        inView = e.isIntersecting;
-        update();
-      },
-      { threshold: 0.6 },
-    );
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.6 });
     io.observe(root.current!.querySelector('.sa-svg')!);
-    document.addEventListener('visibilitychange', update);
+    const onVisibility = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       io.disconnect();
-      document.removeEventListener('visibilitychange', update);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
+  // 途中で動きを減らす設定に変わったら、自動の流れも止める
   useEffect(() => {
-    if (!playing || !visible) return;
-    if (last) {
-      setPlaying(false);
-      return;
-    }
-    const timer = setTimeout(() => setAt(at + 1), dwell(steps[at]));
+    if (still) setPlaying(false);
+  }, [still]);
+  const running = playing && !hidden && (inView || asked);
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => {
+      setAt(at + 1);
+      if (at + 1 === steps.length - 1) setPlaying(false);
+    }, dwell(steps[at]));
     return () => clearTimeout(timer);
-  }, [playing, visible, at, last, steps]);
+  }, [running, at, steps]);
 
   /** 自分で送ったら、自動の流れは止める */
   const go = (i: number) => {
+    if (i < 0 || i >= steps.length) return;
     setPlaying(false);
-    setAt(Math.max(0, Math.min(steps.length - 1, i)));
+    setStopped(false);
+    setAt(i);
   };
   const toggle = () => {
     if (!playing && last) setAt(0);
+    setAsked(true);
+    setStopped(playing);
     setPlaying(!playing);
   };
   return (
     <div className="sa-body" ref={root}>
-      <Stage parts={steps[at].parts} still={still} />
+      <Stage parts={steps[at].parts} still={still} motion={stopped ? 'stop' : playing ? 'loop' : 'once'} />
       <div className="sa-side">
         {/* 全部の段を同じ場所に重ね、今の段だけを見せる (段が変わっても高さが変わらず、下の本文が動かない)。自動で進む間は読み上げない */}
         <div className="sa-texts" aria-live={playing ? 'off' : 'polite'}>
@@ -139,10 +159,11 @@ function Player({ data }: { data: StepAnimationData }) {
             </div>
           ))}
         </div>
+        {/* 端の段では aria-disabled にする (disabled にすると、押していたボタンからフォーカスが外れるため) */}
         <HStack gap={2} vAlign="center">
-          <Button variant="secondary" size="sm" label="前へ" isDisabled={at === 0} onClick={() => go(at - 1)} />
+          <Button variant="secondary" size="sm" label="前へ" className="sa-button" aria-disabled={at === 0} onClick={() => go(at - 1)} />
           <Button variant="secondary" size="sm" label={playing ? '止める' : last ? 'もう一度' : '再生'} onClick={toggle} />
-          <Button variant="secondary" size="sm" label="次へ" isDisabled={last} onClick={() => go(at + 1)} />
+          <Button variant="secondary" size="sm" label="次へ" className="sa-button" aria-disabled={last} onClick={() => go(at + 1)} />
           <span className="sa-count">
             {at + 1} / {steps.length}
           </span>
@@ -165,14 +186,15 @@ export default function StepAnimation({ topicId, fallback }: { topicId: string; 
       alive = false;
     };
   }, [topicId]);
-  if (data === 'failed') return <Diagram spec={fallback} id={topicId} />;
   return (
     <section aria-labelledby="hb-anim" className="hb-section">
       <h2 id="hb-anim" className="hb-h2">
-        {data ? animationHeading(data.title) : '動きで見る'}
+        {animationHeading(ANIMATIONS[topicId])}
       </h2>
-      {data ? (
-        <Player data={data} />
+      {data === 'failed' ? (
+        <Diagram spec={fallback} id={topicId} />
+      ) : data ? (
+        <Player steps={data.steps} />
       ) : (
         <div className="sa-body">
           <Stage parts={[]} still />

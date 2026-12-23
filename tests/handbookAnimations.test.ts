@@ -4,15 +4,23 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import StepAnimation from '../src/components/StepAnimation';
 import { HANDBOOK_TOPICS } from '../src/content/handbook';
-import { ANIMATION_IDS, loadAnimation } from '../src/content/handbookAnimations';
+import * as catalog from '../src/content/handbookAnimations';
 import { HANDBOOK_FIGURES } from '../src/content/handbookFigures';
 import { dwell, STAGE_H, STAGE_W, textWidth, type Part } from '../src/lib/animation';
+
+vi.mock('../src/content/handbookAnimations', async (original) => {
+  const m = await original<typeof import('../src/content/handbookAnimations')>();
+  return { ...m, loadAnimation: vi.fn(m.loadAnimation) };
+});
+const { ANIMATIONS, ANIMATION_FILES, loadAnimation } = catalog;
+const ANIMATION_IDS = Object.keys(ANIMATIONS);
 
 const box = (p: Part) => (p.k === 'box' ? { x: p.x, y: p.y, w: p.w, h: p.h } : p.k === 'text' ? { x: p.align === 'start' ? p.x : p.align === 'end' ? p.x - textWidth(p.t) : p.x - textWidth(p.t) / 2, y: p.y - 7, w: textWidth(p.t), h: 14 } : undefined);
 
 describe('「動きで見る」のデータ', () => {
   it('3 つのトピックにあり、知らないトピックのものは無い', () => {
     expect(ANIMATION_IDS).toEqual(expect.arrayContaining(['core-concepts', 'networking', 'scheduling']));
+    expect(ANIMATION_FILES.sort()).toEqual([...ANIMATION_IDS].sort());
     expect(ANIMATION_IDS.filter((id) => !HANDBOOK_TOPICS.some((t) => t.id === id))).toEqual([]);
   });
 
@@ -37,6 +45,11 @@ describe('「動きで見る」のデータ', () => {
         for (const [i, a] of solid.entries())
           for (const b of solid.slice(i + 1)) if (a.r.x < b.r.x + b.r.w && b.r.x < a.r.x + a.r.w && a.r.y < b.r.y + b.r.h && b.r.y < a.r.y + a.r.h) ng(`${a.id} と ${b.id} が重なる`);
       }
+      // 続く段で同じ部品の並びが入れ替わると、DOM が差し替わって滑らずに飛ぶ
+      for (const [i, s] of steps.slice(1).entries()) {
+        const a = steps[i].parts.map((p) => p.id), b = s.parts.map((p) => p.id);
+        if (a.filter((x) => b.includes(x)).join() !== b.filter((x) => a.includes(x)).join()) bad.push(`「${s.title}」前の段と部品の順が違う`);
+      }
       expect(bad).toEqual([]);
     });
 });
@@ -46,6 +59,7 @@ describe('「動きで見る」の画面', () => {
   let root: Root;
   let reduced = false;
   let show: (on: boolean) => void;
+  let threshold: unknown;
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     reduced = false;
@@ -53,7 +67,8 @@ describe('「動きで見る」の画面', () => {
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        constructor(cb: (e: { isIntersecting: boolean }[]) => void) {
+        constructor(cb: (e: { isIntersecting: boolean }[]) => void, o: { threshold: number }) {
+          threshold = o.threshold;
           show = (on) => cb([{ isIntersecting: on }]);
         }
         observe() {}
@@ -68,6 +83,7 @@ describe('「動きで見る」の画面', () => {
     host.remove();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
   const open = async () => {
     await loadAnimation('scheduling');
@@ -106,5 +122,46 @@ describe('「動きで見る」の画面', () => {
     expect(count()).toBe('1 / 6');
     expect(host.querySelector('.sa-svg--still')).not.toBeNull();
     expect(host.querySelector('animateMotion')).toBeNull();
+  });
+
+  it('図の 6 割が見えていて、タブを見ている間だけ進む。「再生」を押したら、図が見えていなくても進む', async () => {
+    await open();
+    const { steps } = await loadAnimation('scheduling');
+    expect(threshold).toBe(0.6);
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    const seen = () => act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    vi.useFakeTimers();
+    await act(async () => show(true));
+    await seen();
+    await pass(100_000);
+    expect(count()).toBe('1 / 6');
+    hidden.mockReturnValue(false);
+    await seen();
+    await pass(dwell(steps[0]));
+    expect(count()).toBe('2 / 6');
+    await act(async () => show(false));
+    await pass(100_000);
+    expect(count()).toBe('2 / 6');
+    await act(async () => button('止める').click());
+    expect(host.querySelector('.sa-svg--stop')).not.toBeNull();
+    await act(async () => button('再生').click());
+    await pass(dwell(steps[1]));
+    expect(count()).toBe('3 / 6');
+  });
+
+  it('端の段でもボタンはフォーカスを失わず、押しても動かない', async () => {
+    await open();
+    for (let i = 0; i < 7; i++) await act(async () => { button('次へ').focus(); button('次へ').click(); });
+    expect(count()).toBe('6 / 6');
+    expect(document.activeElement).toBe(button('次へ'));
+    expect(button('次へ').getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector('.sa-svg--once')).not.toBeNull();
+  });
+
+  it('読み込めなければ、止まった図に戻る (ガイドの行き先は残る)', async () => {
+    vi.mocked(loadAnimation).mockRejectedValueOnce(new Error('offline'));
+    await act(async () => root.render(createElement(StepAnimation, { topicId: 'scheduling', fallback: HANDBOOK_FIGURES.scheduling })));
+    expect(host.querySelector('figure.dg')).not.toBeNull();
+    expect(host.querySelector('#hb-anim')).not.toBeNull();
   });
 });

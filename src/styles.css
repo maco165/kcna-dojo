@@ -2075,6 +2075,8 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  /* 横向きのスマホでも図の全体が画面に入る高さ */
+  max-height: max(70vh, 260px);
   box-sizing: border-box;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-container);
@@ -2088,6 +2090,18 @@ body {
   gap: 12px;
   /* 中身を読み込む前の高さの目安 (下の本文がずれないように) */
   min-height: 196px;
+}
+
+@media (max-width: 374px) {
+  .sa-side {
+    min-height: 206px;
+  }
+}
+
+@media (max-width: 340px) {
+  .sa-side {
+    min-height: 232px;
+  }
 }
 
 .sa-texts {
@@ -2114,13 +2128,18 @@ body {
   line-height: 1.9;
 }
 
+.sa-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .sa-count {
   margin-left: auto;
   font-size: 13px;
   color: var(--color-text-secondary);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .sa-body {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: center;
@@ -2204,6 +2223,15 @@ body {
   animation: sa-flow 0.7s linear infinite;
 }
 
+/* 自分で送った段と終わりの段は 4 秒ほどで止める (止める手段の無い動きを 5 秒より長く続けない。WCAG 2.2.2) */
+.sa-svg--once .sa-line--flow {
+  animation: sa-flow-once 0.7s linear 6;
+}
+
+.sa-svg--stop .sa-line--flow {
+  animation-play-state: paused;
+}
+
 .sa-head {
   fill: var(--sa-line);
 }
@@ -2223,6 +2251,12 @@ body {
 }
 
 @keyframes sa-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@keyframes sa-flow-once {
   to {
     stroke-dashoffset: -12;
   }

@@ -238,6 +238,18 @@
         {
           "label": "docs.k3s.io: Packaged Components",
           "url": "https://docs.k3s.io/installation/packaged-components"
+        },
+        {
+          "label": "kubernetes.io: Controlling Access to the Kubernetes API",
+          "url": "https://kubernetes.io/docs/concepts/security/controlling-access/"
+        },
+        {
+          "label": "kubernetes.io: ReplicaSet",
+          "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+        },
+        {
+          "label": "kubernetes.io: Pod Lifecycle",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
         }
       ]
     },

@@ -18,7 +18,7 @@ export type Part =
   | { k: 'move'; id: string; points: readonly Point[]; t: string; tone: Tone; sec: number };
 
 export type Step = { title: string; text: string; parts: readonly Part[] };
-export type StepAnimationData = { title: string; steps: readonly Step[] };
+export type StepAnimationData = { steps: readonly Step[] };
 
 export const box = (id: string, x: number, y: number, w: number, h: number, t: string, tone: Tone = 'plain', s?: string): Part => ({ k: 'box', id, x, y, w, h, t, s, tone });
 export const frame = (id: string, x: number, y: number, w: number, h: number): Part => ({ k: 'frame', id, x, y, w, h });
@@ -27,7 +27,7 @@ export const line = (id: string, points: readonly Point[], tone: Tone = 'plain',
 export const move = (id: string, points: readonly Point[], t: string, tone: Tone = 'accent', sec = 3): Part => ({ k: 'move', id, points, t, tone, sec });
 export const step = (title: string, text: string, ...parts: (Part | readonly Part[])[]): Step => ({ title, text, parts: parts.flat() as Part[] });
 
-/** 図の字の大きさ。枠の幅 360 がスマホの幅とほぼ同じなので、画面でもこの大きさ以上になる */
+/** 図の字の大きさ。幅 390 のスマホで約 13px、幅 360 で約 12px、幅 320 で約 10px になる */
 export const FONT = 13;
 /** 図の字の幅の見積もり (全角は字の大きさ、半角はその 6 割) */
 export const textWidth = (t: string) => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 7.6 : FONT), 0);
