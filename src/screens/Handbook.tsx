@@ -7,6 +7,7 @@ import AppSideNav from '../components/AppSideNav';
 import Diagram, { DiagramThumb } from '../components/Diagram';
 import CommandLines from '../components/CommandLines';
 import FieldNotes from '../components/FieldNotes';
+import StepAnimation from '../components/StepAnimation';
 import StepVisual from '../components/StepVisual';
 import BottomTabs from '../components/BottomTabs';
 import RepoLink from '../components/RepoLink';
@@ -14,6 +15,7 @@ import SiteLogo from '../components/SiteLogo';
 import SectionRail, { type RailItem } from '../components/SectionRail';
 import { dueReviewCount, findLesson } from '../content';
 import { HANDBOOK, HANDBOOK_PARTS, isAppendixDomain, sectionName, findTopic, type HandbookStep, type HandbookTopic } from '../content/handbook';
+import { hasAnimation } from '../content/handbookAnimations';
 import { HANDBOOK_FIGURES } from '../content/handbookFigures';
 import { EXAM_WEIGHTS } from '../lib/exam';
 import { markHandbookSeen, setHandbookDone, type HandbookRecord, type Progress } from '../lib/progress';
@@ -270,7 +272,7 @@ function Topic({ id, progress, updateProgress }: { id: string; progress: Progres
           </HStack>
         )}
       </div>
-      {HANDBOOK_FIGURES[t.id] && <Diagram spec={HANDBOOK_FIGURES[t.id]} id={t.id} />}
+      {HANDBOOK_FIGURES[t.id] && (hasAnimation(t.id) ? <StepAnimation topicId={t.id} fallback={HANDBOOK_FIGURES[t.id]} /> : <Diagram spec={HANDBOOK_FIGURES[t.id]} id={t.id} />)}
 
       <section aria-labelledby="hb-flow" className="hb-section">
         <h2 id="hb-flow" className="hb-h2">
@@ -377,6 +379,7 @@ function Topic({ id, progress, updateProgress }: { id: string; progress: Progres
 
 /** 右端のセクションガイドの段。目次は分野と範囲外の段、トピックは大きな見出し */
 const TOPIC_RAIL: RailItem[] = [
+  { id: 'hb-anim', label: '動きで見る' },
   { id: 'hb-flow', label: '全体の流れ' },
   { id: 'hb-try', label: '試したいなら' },
   { id: 'hb-lessons', label: '問題で練習する' },
@@ -388,8 +391,8 @@ function railItems(topicId?: string): RailItem[] {
   if (!topicId) return INDEX_RAIL;
   const t = findTopic(topicId)?.topic;
   if (!t) return [];
-  // 練習のレッスンが無いトピックは、その段を出さない
-  return t.lessons.length > 0 ? TOPIC_RAIL : TOPIC_RAIL.filter((x) => x.id !== 'hb-lessons');
+  // 動く図や練習のレッスンが無いトピックは、その段を出さない
+  return TOPIC_RAIL.filter((x) => (x.id !== 'hb-lessons' || t.lessons.length > 0) && (x.id !== 'hb-anim' || hasAnimation(t.id)));
 }
 
 export default function Handbook({ progress, updateProgress, topicId }: { progress: Progress; updateProgress: Update; topicId?: string }) {

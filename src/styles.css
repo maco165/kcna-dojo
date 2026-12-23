@@ -2065,6 +2065,169 @@ body {
   color: var(--color-text-secondary);
 }
 
+/* 「動きで見る」(components/StepAnimation.tsx)。色は token だけ */
+.sa-body {
+  display: grid;
+  gap: 16px;
+}
+
+.sa-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+  font-family: var(--font-family-body, sans-serif);
+}
+
+.sa-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* 中身を読み込む前の高さの目安 (下の本文がずれないように) */
+  min-height: 196px;
+}
+
+.sa-texts {
+  display: grid;
+}
+
+.sa-step {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.sa-step.is-now {
+  visibility: visible;
+}
+
+.sa-step__title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.sa-step p {
+  margin: 0;
+  line-height: 1.9;
+}
+
+.sa-count {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 900px) {
+  .sa-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .sa-side {
+    min-height: 0;
+  }
+}
+
+.sa {
+  --sa-line: var(--color-border-gray);
+  --sa-fill: var(--color-background-card);
+  --sa-text: var(--color-text-primary);
+  animation: sa-in 0.5s both;
+}
+
+.sa--accent {
+  --sa-line: var(--color-accent);
+  --sa-fill: var(--color-accent-muted);
+}
+
+.sa--ok {
+  --sa-line: var(--color-success);
+  --sa-fill: var(--color-success-muted);
+}
+
+.sa--warn {
+  --sa-line: var(--color-error);
+  --sa-fill: var(--color-error-muted);
+}
+
+.sa--dim {
+  --sa-text: var(--color-text-secondary);
+  --sa-fill: var(--color-background-muted);
+}
+
+.sa-slide {
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sa-frame {
+  fill: var(--color-background-muted);
+  stroke: var(--color-border-gray);
+  stroke-dasharray: 4 4;
+}
+
+.sa-box {
+  fill: var(--sa-fill);
+  stroke: var(--sa-line);
+  stroke-width: 1.5;
+  transition:
+    fill 0.4s,
+    stroke 0.4s,
+    width 0.7s,
+    height 0.7s;
+}
+
+.sa-back {
+  fill: var(--color-background-card);
+}
+
+.sa-text {
+  fill: var(--sa-text);
+  font-weight: 600;
+}
+
+.sa-text--sub {
+  font-weight: 400;
+}
+
+.sa-line {
+  fill: none;
+  stroke: var(--sa-line);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.sa-line--flow {
+  stroke-dasharray: 7 5;
+  animation: sa-flow 0.7s linear infinite;
+}
+
+.sa-head {
+  fill: var(--sa-line);
+}
+
+.sa-svg--still :is(.sa, .sa-line--flow) {
+  animation: none;
+}
+
+.sa-svg--still :is(.sa-slide, .sa-box) {
+  transition: none;
+}
+
+@keyframes sa-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sa-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
 /* 目次のカードのサムネイル (図の箱と矢印だけ) */
 .hb-topic__thumb {
   display: block;

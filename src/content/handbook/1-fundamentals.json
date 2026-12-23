@@ -906,6 +906,10 @@
         {
           "label": "kubernetes.io: Kubernetesのコンポーネント",
           "url": "https://kubernetes.io/ja/docs/concepts/overview/components/"
+        },
+        {
+          "label": "kubernetes.io: Scheduler Configuration",
+          "url": "https://kubernetes.io/docs/reference/scheduling/config/"
         }
       ]
     },

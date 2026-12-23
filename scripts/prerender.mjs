@@ -147,7 +147,10 @@ export async function buildPages(load, { chapters } = {}) {
       ),
     ].join('\n'),
   });
+  const { hasAnimation, loadAnimation } = await load('/src/content/handbookAnimations/index.ts');
+  const { animationHeading } = await load('/src/lib/animation.ts');
   for (const t of HANDBOOK_TOPICS) {
+    const anim = hasAnimation(t.id) ? await loadAnimation(t.id) : undefined;
     const linesHtml = (ls) => `<p>コマンドの意味</p><dl>${ls.map((l) => `<dt><code>${linkShell(l.code, COMMAND_BRIEFS).pieces.map((p) => (typeof p === 'string' ? esc(p) : link(`commands/${p.id}/`, p.text))).join('')}</code></dt><dd>${esc(l.text)}</dd>`).join('')}</dl>`;
     const fieldsHtml = (f) => `<p>設定項目の意味</p><dl>${f.items.map((x) => `<dt>${x.keys.map((k) => `<code>${esc(k)}</code>`).join('、')}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl><p>出典: ${f.sources.map((u) => `<a href="${esc(u)}">${esc(t.sources.find((s) => s.url === u)?.label ?? u)}</a>`).join('、')}</p>`;
     const step = (s) => `<li><p>${esc(s.text)}</p>${s.code?.title ? `<p><code>${esc(s.code.title)}</code></p>` : ''}${s.code ? `<pre><code>${esc(s.code.text)}</code></pre>` : ''}${lineNotes(t.id, s).length ? linesHtml(lineNotes(t.id, s)) : ''}${s.fields ? fieldsHtml(s.fields) : ''}${s.output ? `<pre>${esc(s.output)}</pre>` : ''}</li>`;
@@ -161,6 +164,7 @@ export async function buildPages(load, { chapters } = {}) {
         `<h1>${esc(t.title)}</h1>`,
         `<p>${esc(sectionName(t.domain))}</p>`,
         `<p>${esc(t.summary)}</p>`,
+        anim ? `<h2>${esc(animationHeading(anim.title))}</h2><ol>${anim.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>` : '',
         '<h2>全体の流れ</h2>',
         `<ol>${t.flow.map(step).join('')}</ol>`,
         '<h2>試したいなら</h2>',

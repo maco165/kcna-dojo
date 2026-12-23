@@ -1133,16 +1133,44 @@ async function run(browser, name, width, height) {
   const allIds = await page.locator('.hb-topic').evaluateAll((els) => els.map((a) => a.getAttribute('href').split('/').filter(Boolean).pop()));
   let widest = { id: '', w: 0 };
   const figureMissing = [];
+  const animated = readdirSync(new URL('../src/content/handbookAnimations/', import.meta.url)).map((f) => f.replace(/\.ts$/, '')).filter((f) => f !== 'index');
   const figureScroll = [];
   for (const id of allIds) {
     await page.goto(`${BASE}handbook/${id}/`);
     await page.getByRole('heading', { name: '全体の流れ' }).waitFor();
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
-    if ((await page.locator('figure.dg figcaption').count()) !== 1) figureMissing.push(id);
-    const figOverflow = await page.locator('.dg__scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
+    // 「動きで見る」のあるトピックは、止まった図の代わりに動く図が出る
+    const moving = animated.includes(id);
+    if (moving) await page.locator('.sa-count').waitFor({ timeout: 10_000 }).catch(() => {});
+    if ((await page.locator(moving ? '.sa-count' : 'figure.dg figcaption').count()) !== 1) figureMissing.push(id);
+    const figOverflow = await page.locator(moving ? '.sa-body' : '.dg__scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
     if (figOverflow > 1) figureScroll.push(`${id}:${figOverflow}`);
     if (w > widest.w) widest = { id, w };
+  }
+  // 「動きで見る」: 全部の段で、図の字が 12px 以上で枠に収まり、字どうしが重ならず、下の本文が動かない
+  for (const id of animated) {
+    await page.goto(`${BASE}handbook/${id}/`);
+    await page.locator('.sa-count').waitFor();
+    const total = Number((await page.locator('.sa-count').innerText()).split('/')[1]);
+    const tops = new Set();
+    const badSteps = [];
+    for (let i = 1; i <= total; i++) {
+      if (i > 1) await page.locator('.sa-side').getByRole('button', { name: '次へ' }).click();
+      await page.waitForTimeout(800); // 部品が次の場所まで滑り終わるのを待つ
+      const got = await page.evaluate(() => {
+        const svg = document.querySelector('.sa-svg');
+        const f = svg.getBoundingClientRect();
+        const scale = f.width / svg.viewBox.baseVal.width;
+        const ts = [...svg.querySelectorAll('.sa-slide > text')].map((el) => ({ t: el.textContent, size: Number(el.getAttribute('font-size')) * scale, r: el.getBoundingClientRect(), box: el.parentElement.querySelector('rect')?.getBoundingClientRect() }));
+        const bad = ts.filter(({ size, r, box }) => size < 12 || r.left < f.left || r.right > f.right || r.bottom > f.bottom || (box && (r.left < box.left || r.right > box.right))).map((x) => x.t);
+        for (const [j, a] of ts.entries()) for (const b of ts.slice(j + 1)) if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 4 * scale) bad.push(`${a.t}×${b.t}`);
+        return { bad, shown: [...document.querySelectorAll('.sa-step')].filter((el) => getComputedStyle(el).visibility === 'visible').length, height: document.querySelector('.sa-body').offsetHeight };
+      });
+      tops.add(got.height);
+      if (got.bad.length || got.shown !== 1) badSteps.push(`${i}:${got.bad.join('・')}`);
+    }
+    check(badSteps.length === 0 && tops.size === 1, `${tag} ${id}: 「動きで見る」の ${total} 段とも字が読めて収まり、高さが変わらない ${badSteps.join(' ')} (${[...tops].join(',')})`);
   }
   check(figureScroll.length === 0, `${tag} 図が横にスクロールせず幅に収まる ${figureScroll.join(',')}`);
   check(figureMissing.length === 0, `${tag} ハンドブックの 26 トピックすべてに図がある ${figureMissing.join(',')}`);
