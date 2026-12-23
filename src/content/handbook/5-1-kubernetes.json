@@ -135,6 +135,10 @@
           "url": "https://docs.k3s.io/datastore"
         },
         {
+          "label": "docs.k3s.io の High Availability Embedded etcd",
+          "url": "https://docs.k3s.io/datastore/ha-embedded"
+        },
+        {
           "label": "docs.k3s.io の Managing Packaged Components",
           "url": "https://docs.k3s.io/installation/packaged-components"
         },

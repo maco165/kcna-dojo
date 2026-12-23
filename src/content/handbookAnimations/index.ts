@@ -21,6 +21,8 @@ export const ANIMATIONS: Record<string, string> = {
   'cicd-pipeline': 'コミットが、クラスタに届くまで',
   'infrastructure-as-code': '書いた設定が、実物になるまで',
   'load-balancers': '通信が、健康な宛先に振り分けられるまで',
+  'k3s-vs-kubernetes': '同じ部品が、1 つにまとまるまで',
+  'setup-k3s': 'マシン 1 台が、練習用のクラスターになるまで',
 };
 const FILES = import.meta.glob<StepAnimationData>(['./*.ts', '!./index.ts'], { import: 'default' });
 export const ANIMATION_FILES = Object.keys(FILES).map((k) => k.slice(2, -3));
