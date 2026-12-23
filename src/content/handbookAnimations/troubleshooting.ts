@@ -12,7 +12,7 @@ const animation: StepAnimationData = {
   steps: [
     step('Pod は、4 つの場所を順に進む', 'Pod は、ノードに置かれ、イメージを取り、コンテナが動き、Service からつながります。どこで止まったかが分かれば、見る所も決まります。まず kubectl get pods で状態を見ます。', road(4), pod(0), move('m', [[45, 114], [315, 114]], 'Pod', 'ok', 4), box('cmd', 60, 178, 240, 28, 'kubectl get pods', 'accent')),
     step('Pending なら、ノードに置けていない', 'Pending のまま動かないときの多くは、CPU やメモリが足りず、置けるノードがない場合です。kubectl describe pod の末尾の Events に、スケジューラーが置けなかった理由が出ます。', road(0), pod(0, 'warn'), look('Pending', 'kubectl describe pod', 'CPU が足りないなど')),
-    step('ImagePullBackOff なら、イメージが取れない', 'ノードには置けましたが、イメージが取れていません。名前やタグの書き間違いか、認証の要るレジストリに認証なしで取りに行ったかが、よくある原因です。これも Events で分かります。', road(1), pod(1, 'warn'), look('ImagePullBackOff', 'kubectl describe pod', '名前・タグ・認証')),
+    step('ImagePullBackOff なら、取得で失敗', 'ノードには置けましたが、イメージが取れていません。名前やタグの書き間違いか、認証の要るレジストリに認証なしで取りに行ったかが、よくある原因です。これも Events で分かります。', road(1), pod(1, 'warn'), look('ImagePullBackOff', 'kubectl describe pod', '名前・タグ・認証')),
     step('CrashLoopBackOff なら、起動しては落ちる', 'イメージは取れて、コンテナも起動しましたが、すぐ終わっています。今のコンテナには落ちた理由が残っていないことがあるので、--previous で 1 つ前のコンテナのログを読みます。', road(2), pod(2, 'warn'), look('CrashLoopBackOff', 'kubectl logs --previous', 'アプリや設定の誤り')),
     step('Running で届かないなら、Service', 'Service からつながらないときは、READY も見ます。EndpointSlice に Pod の IP が無ければ、Service の selector が Pod のラベルと合っているかを確かめます。書き間違いがよくある原因です。', road(3), pod(3, 'warn'), look('Running', 'kubectl get endpointslices', 'selector とラベルの違い')),
   ],
