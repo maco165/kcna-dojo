@@ -151,6 +151,10 @@
         {
           "label": "oauth.net の User Authentication with OAuth 2.0",
           "url": "https://oauth.net/articles/authentication/"
+        },
+        {
+          "label": "kubernetes.io: Using RBAC Authorization",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
         }
       ],
       "noTermLinks": [
@@ -164,7 +168,7 @@
       "summary": "CI/CD は、コミットをきっかけに、ビルド・テスト・イメージのビルドと署名・レジストリへの保存・デプロイを自動で進める仕組みです。この付録では、パイプラインの部品 (GitHub Actions を例に、ワークフロー・ジョブ・ステップ・ランナー)、イメージをタグではなくダイジェストで指す理由、Kubernetes への届け方 (kubectl apply・Helm・GitOps) の違いと、GitOps の自動同期で何が起きるかをまとめます。",
       "flow": [
         {
-          "text": "コミットから本番までの流れは、おおよそ次の順です。(1) コードを push する。(2) CI (継続的インテグレーション) がビルドとテストを流す。(3) コンテナのイメージを作り、署名して、レジストリ (イメージの置き場所) に push する。(4) CD (継続的デリバリー・デプロイ) が、そのイメージを使うマニフェストをクラスターへ届ける。途中で落ちた段があれば、その先には進みません。"
+          "text": "コミットから本番までの流れは、おおよそ次の順です。(1) コードを push する。(2) CI (継続的インテグレーション) がビルドとテストを流す。(3) コンテナのイメージを作り、レジストリ (イメージの置き場所) に push して、署名を付ける。(4) CD (継続的デリバリー・デプロイ) が、そのイメージを使うマニフェストをクラスターへ届ける。途中で落ちた段があれば、その先には進みません。"
         },
         {
           "text": "GitHub Actions の文書は、これを CI/CD のプラットフォームと呼び、部品を次のように説明しています。ワークフローは 1 つ以上のジョブを動かす自動の手順で、リポジトリの .github/workflows に置く YAML で書きます。イベント (push や pull request など) がワークフローを起こします。ジョブは同じランナー (ワークフローを動かすサーバー) で動くステップの集まりで、ステップはシェルの命令かアクション (再利用できる部品) です。ジョブは、依存を書かなければ並んで動きます。"
@@ -543,6 +547,14 @@
         {
           "label": "Argo CD の Sync Options",
           "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/"
+        },
+        {
+          "label": "cosign の README",
+          "url": "https://github.com/sigstore/cosign/blob/main/README.md"
+        },
+        {
+          "label": "fluxcd.io: Core Concepts",
+          "url": "https://fluxcd.io/flux/concepts/"
         }
       ],
       "noTermLinks": [
@@ -856,6 +868,14 @@
         {
           "label": "Docker provider の docker_container",
           "url": "https://github.com/kreuzwerker/terraform-provider-docker/blob/master/docs/resources/container.md"
+        },
+        {
+          "label": "HashiCorp: Manage resource drift",
+          "url": "https://developer.hashicorp.com/terraform/tutorials/state/resource-drift"
+        },
+        {
+          "label": "docs.docker.com: docker container update",
+          "url": "https://docs.docker.com/reference/cli/docker/container/update/"
         }
       ]
     }

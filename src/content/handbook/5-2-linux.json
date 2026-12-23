@@ -311,6 +311,18 @@
         {
           "label": "docker.com の What is a Container?",
           "url": "https://www.docker.com/resources/what-container/"
+        },
+        {
+          "label": "man7.org の credentials(7)",
+          "url": "https://man7.org/linux/man-pages/man7/credentials.7.html"
+        },
+        {
+          "label": "man7.org の ps(1)",
+          "url": "https://man7.org/linux/man-pages/man1/ps.1.html"
+        },
+        {
+          "label": "man7.org の bash(1)",
+          "url": "https://man7.org/linux/man-pages/man1/bash.1.html"
         }
       ],
       "noTermLinks": [
@@ -559,6 +571,10 @@
         {
           "label": "docs.k3s.io の CLI Tools (k3s crictl)",
           "url": "https://docs.k3s.io/cli"
+        },
+        {
+          "label": "OCI Runtime Specification: Linux Container Configuration",
+          "url": "https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md"
         }
       ]
     }

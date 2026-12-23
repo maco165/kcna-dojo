@@ -1284,6 +1284,14 @@
         {
           "label": "pkg.go.dev の cmd/cgo",
           "url": "https://pkg.go.dev/cmd/cgo"
+        },
+        {
+          "label": "docker.com: What is a Container?",
+          "url": "https://www.docker.com/resources/what-container/"
+        },
+        {
+          "label": "docs.docker.com: How image layers and the build cache work",
+          "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
         }
       ]
     }

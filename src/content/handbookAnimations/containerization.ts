@@ -1,7 +1,7 @@
 // イメージが作られ、レジストリを通り、ノードでコンテナになるまで
 import { box, boxes, frame, label, line, step, type Part, type StepAnimationData, type Tone } from '../../lib/animation';
 
-const LAYERS = ['FROM node', 'COPY package.json', 'RUN npm ci', 'COPY . .'];
+const LAYERS = ['FROM node', 'COPY package*.json', 'RUN npm ci', 'COPY . .'];
 /** 層は下から積む。from から後ろを tone にする */
 const layers = (n: number, tone: Tone = 'accent', from = n - 1): Part[] => LAYERS.slice(0, n).map((t, i) => box(`y${i}`, 184, 186 - i * 42, 160, 36, t, i >= from ? tone : 'plain'));
 const ship = (...now: string[]): Part[] => {

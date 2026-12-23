@@ -796,6 +796,10 @@
         {
           "label": "kubectl set image のリファレンス",
           "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_set/kubectl_set_image/"
+        },
+        {
+          "label": "kubernetes.io の Pod Lifecycle",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
         }
       ]
     },
