@@ -11,10 +11,12 @@
 //   8. どの画面も横にはみ出さない
 //      実践の一覧・章 (src/content/hands-on/ に 1 つでもあれば、最初の章の画面) と、実習から一覧へ戻る先
 //   9. リポジトリへのリンク、このサイトについての画面、サイト名の横の印
+// PC の左のメニューの開閉 (#164) は scripts/e2e-nav.mjs が確かめる
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gzipSync } from 'node:zlib';
+import { runNavToggle } from './e2e-nav.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -1697,6 +1699,7 @@ try {
   checkOgImages();
   await run(browser, 'phone', 390, 844);
   await run(browser, 'pc', 1280, 860);
+  await runNavToggle(browser, { base: BASE, check, noHorizontalOverflow });
   await checkStudyFeatures(browser, 390);
   await checkStudyFeatures(browser, 1280);
 } catch (e) {

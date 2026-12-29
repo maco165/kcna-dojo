@@ -4,20 +4,35 @@ import { Text } from '@astryxdesign/core/Text';
 import { AcademicCapIcon, AdjustmentsHorizontalIcon, ArrowPathIcon, BookOpenIcon, ChartBarIcon, CodeBracketIcon, CommandLineIcon, InformationCircleIcon, WrenchScrewdriverIcon, QueueListIcon, TableCellsIcon } from '@heroicons/react/24/outline';
 import { WEEKS } from '../content/curriculum';
 import { doneLessons, exercisesOf } from '../lib/lessonStatus';
+import NavToggle from './NavToggle';
 import SiteLogo from './SiteLogo';
 import type { Progress } from '../lib/progress';
 import { dueReviewCount } from '../content';
 import { REPO_URL } from '../lib/links';
+import { useNavHidden } from '../lib/navHidden';
 import { SITE_NAME, SITE_TAGLINE } from '../lib/site';
 import { aboutHref, commandsHref, compareHref, examHref, glossaryHref, guideHref, handbookHref, handsOnHref, progressHref, reviewHref, settingsHref, weekHref } from '../lib/route';
 import { ExternalAnchor, GitHubMark } from './RepoLink';
 
-/** PC の左の一覧 */
+/** PC の左の一覧。隠している間は、戻すボタンだけを画面の左上に出す */
 export default function AppSideNav({ current, week, progress }: { current: 'learn' | 'handsOn' | 'about' | 'settings' | 'review' | 'progress' | 'exam' | 'glossary' | 'guide' | 'handbook' | 'compare' | 'commands'; week?: number; progress: Progress }) {
+  const hidden = useNavHidden();
   const reviewCount = dueReviewCount(progress, new Date());
+  if (hidden) {
+    return (
+      <div className="nav-reopen">
+        <NavToggle />
+      </div>
+    );
+  }
   return (
     <SideNav
-      header={<SideNavHeading heading={SITE_NAME} subheading={SITE_TAGLINE} icon={<SiteLogo />} headingHref={weekHref(1)} />}
+      header={
+        <div className="nav-head">
+          <NavToggle />
+          <SideNavHeading heading={SITE_NAME} subheading={SITE_TAGLINE} icon={<SiteLogo />} headingHref={weekHref(1)} />
+        </div>
+      }
       footer={
         <SideNavSection title="このサイト" isHeaderHidden>
           <SideNavItem label="このサイトについて" icon={InformationCircleIcon} href={aboutHref} isSelected={current === 'about'} />

@@ -195,6 +195,36 @@ body {
   padding-inline-start: 0;
 }
 
+/* 左のメニューの頭: 隠すボタンと、サイトの名前 */
+.nav-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.nav-head > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* メニューを隠している間の、戻すボタン。メニューの中にあるときと同じ位置に留める (本文の左の余白に収まる) */
+.nav-reopen {
+  position: fixed;
+  /* メニューの中では 2 行の名前 (44px) の縦の中央にあるので、その差の 6px を足す */
+  top: calc(var(--spacing-2) + 6px);
+  left: var(--spacing-2);
+  z-index: 10;
+  border-radius: var(--radius-element);
+  background: var(--color-background-body);
+}
+/* 説明のページは左の余白が無いので、ボタンの分だけ空ける (パンくずと帯の文に重ねない) */
+.astryx-app-shell-sidenav:has(> .nav-reopen) ~ * .desk:has(> .guide) {
+  padding-inline-start: var(--spacing-12);
+}
+/* 中身がボタンだけのときは、メニューとの境の線を消す */
+.astryx-app-shell-sidenav:has(> .nav-reopen) {
+  border: 0;
+}
+
 .desk__head {
   display: flex;
   flex-wrap: wrap;
